@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crie seu Avatar!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Fredoka', sans-serif;
+      background-color: #f0f8ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      margin: 0;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #4a90e2;
+      margin-bottom: 15px;
+      text-align: center;
+      font-size: 2rem;
+    }
+    .main-container {
+      display: flex;
+      flex-direction: row;
+      gap: 25px;
+      max-width: 900px;
+      width: 100%;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 25px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      align-items: flex-start;
+    }
+    @media (max-width: 768px) {
+      .main-container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+    .preview-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      width: 100%;
+    }
+    .avatar-wrapper {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      border: 6px solid #4a90e2;
+      overflow: hidden;
+      background-color: #b6e3f4;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    #avatar-svg {
+      width: 100%;
+      height: 100%;
+    }
+    .controls-section {
+      flex: 1.2;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #2c3e50;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 5px;
+      margin-top: 5px;
+      margin-bottom: 5px;
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      color: #4a5568;
+    }
+    select, input[type="text"] {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      font-size: 14px;
+      width: 60%;
+      outline: none;
+      font-family: inherit;
+    }
+    select:focus, input[type="text"]:focus {
+      border-color: #4a90e2;
+    }
+    input[type="color"] {
+      border: none;
+      width: 42px;
+      height: 42px;
+      cursor: pointer;
+      border-radius: 50%;
+      background: none;
+    }
+    .gender-toggle {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .gender-btn {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #64748b;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .gender-btn.active {
+      background-color: #4a90e2;
+      color: white;
+      border-color: #4a90e2;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    button.action-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button.action-btn:hover {
+      transform: scale(1.02);
+    }
+    #random-btn {
+      background-color: #ff6b6b;
+    }
+    #random-btn:hover {
+      background-color: #ff5252;
+    }
+    #download-btn {
+      background-color: #4cd137;
+    }
+    #download-btn:hover {
+      background-color: #44bd32;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎨 Crie seu Avatar Personalizado!</h1>
+
+  <div class="main-container">
+    
+    <!-- LADO ESQUERDO: PREVIEW -->
+    <div class="preview-section">
+      <div class="avatar-wrapper" id="avatar-bg">
+        <svg id="avatar-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- O conteúdo SVG do Avatar é gerado dinamicamente via JS -->
+        </svg>
+      </div>
+    </div>
+
+    <!-- LADO DIREITO: CONTROLES -->
+    <div class="controls-section">
+      
+      <div class="control-row">
+        <label for="name-input">Nome / Apelido:</label>
+        <input type="text" id="name-input" value="Heroi" placeholder="Digite seu nome">
+      </div>
+
+      <div class="section-title">Perfil</div>
+      <div class="gender-toggle">
+        <button class="gender-btn active" id="btn-boy" onclick="setGender('boy')">👦 Menino</button>
+        <button class="gender-btn" id="btn-girl" onclick="setGender('girl')">👧 Menina</button>
+      </div>
+
+      <div class="section-title">Aparência</div>
+      
+      <div class="control-row">
+        <label for="skin-color">Cor da Pele:</label>
+        <input type="color" id="skin-color" value="#f1c27d">
+      </div>
+
+      <div class="control-row">
+        <label for="hair-color">Cor do Cabelo:</label>
+        <input type="color" id="hair-color" value="#4a312c">
+      </div>
+
+      <div class="control-row">
+        <label for="bg-color">Cor do Fundo:</label>
+        <input type="color" id="bg-color" value="#b6e3f4">
+      </div>
+
+      <div class="section-title">Roupas e Acessórios</div>
+
+      <div class="control-row">
+        <label for="clothes-select">Roupa:</label>
+        <select id="clothes-select">
+          <!-- Preenchido dinamicamente conforme gênero -->
+        </select>
+      </div>
+
+      <div class="control-row">
+        <label for="accessory-select">Acessório / Colo:</label>
+        <select id="accessory-select">
+          <option value="none">Nenhum</option>
+          <option value="baby" selected>Segurando Bebê 👶</option>
+          <option value="glasses">Óculos 👓</option>
+          <option value="cap">Gorro / Touca 🧢</option>
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button class="action-btn" id="random-btn" onclick="randomize()">🎲 Aleatório</button>
+        <button class="action-btn" id="download-btn" onclick="downloadPNG()">📥 Baixar PNG</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentGender = 'boy';
+
+    const boyClothes = [
+      { id: 'priest', name: 'Batina Branca de Padre' },
+      { id: 'augustinian_boy', name: 'Hábito Agostiniano Preto (com capuz)' },
+      { id: 'suit', name: 'Terno com Gravata' },
+      { id: 'dino', name: 'Camiseta de Dinossauro' },
+      { id: 'hoodie', name: 'Moletom Colorido' },
+      { id: 'superhero', name: 'Fantasia de Super-Herói' }
+    ];
+
+    const girlClothes = [
+      { id: 'augustinian_girl', name: 'Hábito de Monja Agostiniana' },
+      { id: 'bride', name: 'Vestido e Véu de Noiva' },
+      { id: 'floral_dress', name: 'Vestido Floral' },
+      { id: 'hoodie', name: 'Moletom Colorido' },
+      { id: 'superhero', name: 'Fantasia de Super-Herói' }
+    ];
+
+    function setGender(gender) {
+      currentGender = gender;
+      document.getElementById('btn-boy').classList.toggle('active', gender === 'boy');
+      document.getElementById('btn-girl').classList.toggle('active', gender === 'girl');
+      
+      const select = document.getElementById('clothes-select');
+      select.innerHTML = '';
+      const list = gender === 'boy' ? boyClothes : girlClothes;
+      list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.name;
+        select.appendChild(opt);
+      });
+
+      renderAvatar();
+    }
+
+    function renderAvatar() {
+      const skin = document.getElementById('skin-color').value;
+      const hair = document.getElementById('hair-color').value;
+      const bg = document.getElementById('bg-color').value;
+      const clothes = document.getElementById('clothes-select').value;
+      const accessory = document.getElementById('accessory-select').value;
+
+      document.getElementById('avatar-bg').style.backgroundColor = bg;
+
+      const svg = document.getElementById('avatar-svg');
+      svg.innerHTML = '';
+
+      // --- CORPO E ROUPAS ---
+      let clothesSVG = '';
+
+      if (clothes === 'priest') {
+        // Batina Branca de Padre
+        clothesSVG = `
+          <!-- Batina Branca -->
+          <path d="M 50 145 C 50 120, 150 120, 150 145 L 165 200 L 35 200 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M 85 130 L 115 130 L 110 200 L 90 200 Z" fill="#f8fafc" opacity="0.5"/>
+          <!-- Colarinho Romano / Clerical -->
+          <rect x="88" y="128" width="24" height="8" rx="2" fill="#1e293b"/>
+          <rect x="95" y="129" width="10" height="6" fill="#ffffff"/>
+          <!-- Cruz do Padre -->
+          <path d="M 100 145 L 100 165 M 93 152 L 107 152" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+        `;
+      } else if (clothes === 'augustinian_boy' || clothes === 'augustinian_girl') {
+        // Hábito Agostiniano Preto (com capuz e cíngulo de cor escura / cinza escuro)
+        clothesSVG = `
+          <!-- Túnica Preta -->
+          <path d="M 45 140 C 45 115, 155 115, 155 140 L 170 200 L 30 200 Z" fill="#1e1e1e"/>
+          <!-- Capuz Agostiniano caído nos ombros -->
+          <path d="M 65 125 C 80 145, 120 145, 135 125 C 150 145, 140 160, 100 165 C 60 160, 50 145, 65 125 Z" fill="#111111"/>
+          <!-- Cíngulo (Cinto) de cor escura / Cinza Escuro -->
+          <rect x="60" y="170" width="80" height="8" rx="4" fill="#383838"/>
+          <path d="M 120 170 L 122 198" stroke="#383838" stroke-width="5" stroke-linecap="round"/>
+        `;
+      } else if (clothes === 'suit') {
+        // Terno com Gravata
+        clothesSVG = `
+          <path d="M 45 145 C 45 120, 155 120, 155 145 L 170 200 L 30 200 Z" fill="#334155"/>
+          <!-- Camisa Branca -->
+          <polygon points="85,125 115,125 107,175 93,175" fill="#ffffff"/>
+          <!-- Gravata Vermelha -->
+          <polygon points="97,128 103,128 105,160 100,168 95,160" fill="#dc2626"/>
+          <!-- Lapelas do Terno -->
+          <path d="M 60 130 L 85 160 L 45 160 Z" fill="#1e293b"/>
+          <path d="M 140 130 L 115 160 L 155 160 Z" fill="#1e293b"/>
+        `;
+      } else if (clothes === 'bride') {
+        // Vestido de Noiva
+        clothesSVG = `
+          <path d="M 50 145 C 50 120, 150 120, 150 145 L 175 200 L 25 200 Z" fill="#ffffff" stroke="#f1f5f9" stroke-width="2"/>
+          <path d="M 75 145 Q 100 160 125 145" stroke="#f87171" stroke-width="2" fill="none" opacity="0.3"/>
+          <circle cx="100" cy="148" r="4" fill="#f43f5e"/>
+        `;
+      } else if (clothes === 'dino') {
+        clothesSVG = `
+          <path d="M 45 145 C 45 120, 155 120, 155 145 L 165 200 L 35 200 Z" fill="#10b981"/>
+          <!-- Desenho do Dinossauro na camisa -->
+          <path d="M 90 160 Q 100 145 110 160 Q 115 170 100 175 Z" fill="#047857"/>
+          <circle cx="106" cy="155" r="1.5" fill="#ffffff"/>
+        `;
+      } else if (clothes === 'superhero') {
+        clothesSVG = `
+          <path d="M 45 145 C 45 120, 155 120, 155 145 L 165 200 L 35 200 Z" fill="#2563eb"/>
+          <!-- Capa Vermelha atrás -->
+          <path d="M 40 135 L 20 200 L 180 200 L 160 135 Z" fill="#dc2626" opacity="0.3"/>
+          <!-- Símbolo no peito -->
+          <polygon points="100,150 112,158 108,172 92,172 88,158" fill="#facc15"/>
+          <text x="100" y="165" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="middle">S</text>
+        `;
+      } else if (clothes === 'floral_dress') {
+        clothesSVG = `
+          <path d="M 50 145 C 50 120, 150 120, 150 145 L 175 200 L 25 200 Z" fill="#f472b6"/>
+          <!-- Flores -->
+          <circle cx="75" cy="165" r="5" fill="#fef08a"/><circle cx="125" cy="175" r="5" fill="#fef08a"/>
+          <circle cx="100" cy="185" r="5" fill="#ffffff"/>
+        `;
+      } else {
+        // Hoodie / Geral
+        clothesSVG = `
+          <path d="M 45 145 C 45 120, 155 120, 155 145 L 165 200 L 35 200 Z" fill="#8b5cf6"/>
+          <path d="M 85 130 C 85 145, 115 145, 115 130 Z" fill="#7c3aed"/>
+        `;
+      }
+
+      // --- CABEÇA E PESCOÇO ---
+      let headSVG = `
+        <!-- Pescoço -->
+        <rect x="88" y="115" width="24" height="20" rx="5" fill="${skin}"/>
+        <!-- Rosto -->
+        <circle cx="100" cy="85" r="42" fill="${skin}"/>
+        <!-- Olhos -->
+        <circle cx="85" cy="82" r="4.5" fill="#2d3748"/>
+        <circle cx="115" cy="82" r="4.5" fill="#2d3748"/>
+        <circle cx="86.5" cy="80.5" r="1.5" fill="#ffffff"/>
+        <circle cx="116.5" cy="80.5" r="1.5" fill="#ffffff"/>
+        <!-- Bochechas Coradas -->
+        <circle cx="77" cy="90" r="5" fill="#f87171" opacity="0.3"/>
+        <circle cx="123" cy="90" r="5" fill="#f87171" opacity="0.3"/>
+        <!-- Sorriso -->
+        <path d="M 90 95 Q 100 106 110 95" stroke="#2d3748" stroke-width="3" fill="none" stroke-linecap="round"/>
+      `;
+
+      // --- CABELO ---
+      let hairSVG = '';
+      if (clothes === 'augustinian_girl') {
+        // Véu de Monja
+        hairSVG = `
+          <!-- Véu cobrindo a cabeça -->
+          <path d="M 55 85 C 55 40, 145 40, 145 85 L 150 145 C 140 150, 60 150, 50 145 Z" fill="#111111"/>
+          <path d="M 60 65 C 60 48, 140 48, 140 65 L 140 75 L 60 75 Z" fill="#ffffff"/>
+        `;
+      } else if (clothes === 'bride') {
+        // Cabelo de noiva com Véu de Noiva
+        hairSVG = `
+          <!-- Véu Transparente de Noiva atrás -->
+          <path d="M 50 50 C 50 30, 150 30, 150 50 L 170 180 Q 100 200 30 180 Z" fill="#ffffff" opacity="0.5" stroke="#e2e8f0"/>
+          <!-- Cabelo por baixo -->
+          <path d="M 60 80 C 58 45, 142 45, 140 80 C 145 105, 138 130, 138 130 C 120 100, 80 100, 62 130 C 62 130, 55 105, 60 80 Z" fill="${hair}"/>
+          <!-- Tiara de Noiva -->
+          <path d="M 70 52 Q 100 42 130 52" stroke="#facc15" stroke-width="3" fill="none"/>
+          <circle cx="100" cy="45" r="3" fill="#38bdf8"/>
+        `;
+      } else if (currentGender === 'boy') {
+        // Cabelo Curto de Menino
+        hairSVG = `
+          <path d="M 58 80 C 55 45, 145 45, 142 80 C 142 80, 130 55, 100 55 C 70 55, 58 80, 58 80 Z" fill="${hair}"/>
+          <!-- Franja -->
+          <path d="M 62 70 Q 80 50 100 68 Q 120 50 138 70 Q 120 58 100 60 Q 80 58 62 70 Z" fill="${hair}"/>
+        `;
+      } else {
+        // Cabelo Comprido de Menina
+        hairSVG = `
+          <!-- Cabelo Longo atrás -->
+          <path d="M 55 80 C 50 110, 52 145, 58 150 C 68 150, 70 120, 70 90 L 130 90 C 130 120, 132 150, 142 150 C 148 145, 150 110, 145 80 C 145 40, 55 40, 55 80 Z" fill="${hair}"/>
+          <!-- Franja / Topo -->
+          <path d="M 60 70 Q 80 52 100 65 Q 120 52 140 70 C 130 50, 70 50, 60 70 Z" fill="${hair}"/>
+        `;
+      }
+
+      // --- ACESSÓRIOS ---
+      let accessorySVG = '';
+      if (accessory === 'glasses') {
+        accessorySVG = `
+          <!-- Óculos -->
+          <circle cx="83" cy="82" r="11" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="117" cy="82" r="11" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="94" y1="82" x2="106" y2="82" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="58" y1="80" x2="72" y2="82" stroke="#1e293b" stroke-width="2"/>
+          <line x1="142" y1="80" x2="128" y2="82" stroke="#1e293b" stroke-width="2"/>
+        `;
+      } else if (accessory === 'cap') {
+        accessorySVG = `
+          <!-- Gorro / Touca -->
+          <path d="M 56 70 C 56 35, 144 35, 144 70 Z" fill="#ef4444"/>
+          <rect x="52" y="65" width="96" height="12" rx="4" fill="#dc2626"/>
+          <circle cx="100" cy="32" r="8" fill="#ffffff"/>
+        `;
+      } else if (accessory === 'baby') {
+        // Segurando Bebê no colo
+        accessorySVG = `
+          <!-- Braços do Avatar segurando o bebê -->
+          <path d="M 50 155 Q 80 185 105 180" stroke="${skin}" stroke-width="16" stroke-linecap="round" fill="none"/>
+          <path d="M 150 155 Q 120 185 95 180" stroke="${skin}" stroke-width="16" stroke-linecap="round" fill="none"/>
+          
+          <!-- Mantinha do Bebê -->
+          <ellipse cx="125" cy="168" rx="26" ry="18" fill="#a5f3fc" transform="rotate(-15 125 168)"/>
+          
+          <!-- Cabeça do Bebê -->
+          <circle cx="138" cy="158" r="12" fill="#fed7aa"/>
+          <!-- Rosto do Bebê Dormindo -->
+          <path d="M 134 159 Q 137 162 140 159" stroke="#78350f" stroke-width="1.5" fill="none"/>
+          <path d="M 141 157 Q 143 159 145 157" stroke="#78350f" stroke-width="1.5" fill="none"/>
+          <!-- Bochecha do Bebê -->
+          <circle cx="139" cy="162" r="2.5" fill="#f87171" opacity="0.4"/>
+          <!-- Touquinha do Bebê -->
+          <path d="M 130 152 C 130 142, 146 145, 146 155 Z" fill="#67e8f9"/>
+        `;
+      }
+
+      // Montagem do SVG completo na ordem correta de camadas
+      svg.innerHTML = clothesSVG + headSVG + hairSVG + accessorySVG;
+    }
+
+    function randomize() {
+      const skins = ['#f1c27d', '#ffdbac', '#e0ac69', '#8d5524', '#c68642', '#3d2314'];
+      const hairs = ['#4a312c', '#090806', '#b89778', '#a52a2a', '#d6c4c2', '#e6cea8'];
+      const bgs = ['#b6e3f4', '#fef08a', '#bbf7d0', '#fbcfe8', '#ddd6fe', '#fed7aa'];
+
+      document.getElementById('skin-color').value = skins[Math.floor(Math.random() * skins.length)];
+      document.getElementById('hair-color').value = hairs[Math.floor(Math.random() * hairs.length)];
+      document.getElementById('bg-color').value = bgs[Math.floor(Math.random() * bgs.length)];
+
+      const clothesSelect = document.getElementById('clothes-select');
+      clothesSelect.selectedIndex = Math.floor(Math.random() * clothesSelect.options.length);
+
+      const accSelect = document.getElementById('accessory-select');
+      accSelect.selectedIndex = Math.floor(Math.random() * accSelect.options.length);
+
+      renderAvatar();
+    }
+
+    function downloadPNG() {
+      const svgElement = document.getElementById('avatar-svg');
+      const bg = document.getElementById('bg-color').value;
+      const name = document.getElementById('name-input').value || 'avatar';
+
+      // Cria um canvas temporário para converter o SVG em PNG
+      const canvas = document.createElement('canvas');
+      canvas.width = 500;
+      canvas.height = 500;
+      const ctx = canvas.getContext('2d');
+
+      // Desenha o fundo circular no canvas
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(250, 250, 250, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Converte o SVG para Data URL
+      const xml = new XMLSerializer().serializeToString(svgElement);
+      const svg64 = btoa(unescape(encodeURIComponent(xml)));
+      const imageContent = 'data:image/svg+xml;base64,' + svg64;
+
+      const img = new Image();
+      img.onload = function() {
+        ctx.drawImage(img, 0, 0, 500, 500);
+        
+        // Gera o link de download do PNG
+        const pngUrl = canvas.toDataURL('image/png');
+        const downloadLink = document.createElement('a');
+        downloadLink.href = pngUrl;
+        downloadLink.download = `${name}-avatar.png`;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+      };
+      img.src = imageContent;
+    }
+
+    // Event Listeners para atualização instantânea ao mudar opções
+    document.getElementById('skin-color').addEventListener('input', renderAvatar);
+    document.getElementById('hair-color').addEventListener('input', renderAvatar);
+    document.getElementById('bg-color').addEventListener('input', renderAvatar);
+    document.getElementById('clothes-select').addEventListener('change', renderAvatar);
+    document.getElementById('accessory-select').addEventListener('change', renderAvatar);
+
+    // Inicialização
+    setGender('boy');
+  </script>
+
+</body>
+</html>
